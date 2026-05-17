@@ -1,0 +1,32 @@
+# Build
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+*.dll
+*.exe
+*.pdb
+*.log
+
+# NuGet
+*.nupkg
+**/packages/
+
+# User secrets
+appsettings.*.local.json
+secrets.json
+.env
+
+# Task attachment files (disk storage)
+**/uploads/
+
+# IDE
+.idea/
+*.swp
+*~
+
+# OS
+Thumbs.db
+.DS_Store

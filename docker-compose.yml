@@ -1,0 +1,36 @@
+# Локальный/серверный запуск: docker compose up -d
+# Перед продакшеном задай сильный Jwt__Secret (≥32 символов) и пароль БД.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: diplom
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_production}
+      POSTGRES_DB: diplom
+    volumes:
+      - diplom_pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: >-
+        Host=postgres;Port=5432;Database=diplom;Username=diplom;Password=${POSTGRES_PASSWORD:-change_me_in_production}
+      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in .env — at least 32 characters}
+      Jwt__Issuer: ${JWT_ISSUER:-Diplom.API}
+      Jwt__Audience: ${JWT_AUDIENCE:-Diplom.API}
+      FileStorage__BasePath: /app/uploads
+    volumes:
+      - diplom_uploads:/app/uploads
+
+volumes:
+  diplom_pgdata:
+  diplom_uploads:
